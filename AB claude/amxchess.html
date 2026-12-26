@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050b1a">
+<meta name="description" content="AMXCHESS, a modern chess web app concept by AB Digital Company, with game modes, rank tiers and practice tools.">
+<title>AMXCHESS — AB Digital Company</title>
+<link rel="icon" href="assets/ab-logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050b1a;--panel:#0b1b36;--blue:#2777ff;--cyan:#43d5ff;--text:#f3f7ff;--muted:#9aaccb;--line:rgba(127,169,235,.18);--sq-l:#d8e6f4;--sq-d:#4f7aa3}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 'DM Sans',sans-serif;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.05;letter-spacing:-.04em;margin:0}
+p{color:var(--muted);margin:0}
+.wrap{width:min(1160px,calc(100% - 44px));margin:auto}
+.kicker{font:600 11px 'Space Grotesk',sans-serif;letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+.gradient{background:linear-gradient(100deg,#fff 10%,#73baff 55%,#43d5ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:10px;font-weight:700;background:linear-gradient(110deg,var(--blue),#1555cf);color:#fff;box-shadow:0 12px 35px rgba(26,102,255,.3);transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px);box-shadow:0 18px 45px rgba(26,102,255,.45)}
+.btn.ghost{background:rgba(17,39,76,.55);box-shadow:none;border:1px solid var(--line)}
+.btn-sm{padding:10px 16px;font-size:14px}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(5,11,26,.85);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font:700 14px 'Space Grotesk',sans-serif;letter-spacing:.06em}
+.brand img{width:40px;height:40px;object-fit:contain}
+.nav-right{display:flex;align-items:center;gap:20px}
+.nav-link{font-size:14px;color:#b8c8e4;transition:color .2s}
+.nav-link:hover{color:#fff}
+
+/* hero */
+.hero{position:relative;padding:90px 0 100px;overflow:hidden;background:linear-gradient(180deg,rgba(5,11,26,.6) 0%,rgba(5,11,26,.92) 75%,var(--bg) 100%),url("projects/amxchess-assets/amxchess-bg.jpg") center/cover no-repeat}
+.hero:before{content:"";position:absolute;width:560px;height:560px;right:-140px;top:-160px;border-radius:50%;background:radial-gradient(circle,rgba(39,119,255,.45),transparent 65%);filter:blur(20px);pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.hero-in{animation:up 1s cubic-bezier(.2,.7,.2,1) both}
+.hero-in:nth-child(2){animation-delay:.15s}
+.hero h1{font-size:clamp(52px,8vw,100px);margin:18px 0 22px}
+.lead{font-size:18px;max-width:520px;color:#b5c6e2}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.tags{display:flex;gap:10px;flex-wrap:wrap;margin-top:34px}
+.tags span{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(10,27,54,.6);font-size:13px;color:#c0d1ed}
+@keyframes up{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+
+/* board */
+.board-stage{position:relative;justify-self:center;width:min(100%,480px);margin-bottom:24px}
+.board{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;border:10px solid #122f53;box-shadow:0 40px 100px rgba(0,0,0,.55),0 0 70px rgba(39,119,255,.35);display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr)}
+.sq{display:grid;place-items:center;font-size:clamp(22px,4.6vw,44px);line-height:1;transition:background .45s}
+.sq.l{background:var(--sq-l)}
+.sq.d{background:var(--sq-d)}
+.sq.w{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.45)}
+.sq.b{color:#0b1a30}
+.sq.hl.l{background:#a9e2ff}
+.sq.hl.d{background:#2b6fd1}
+.sq.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.live-tag{position:absolute;right:-12px;top:-14px;z-index:2;padding:8px 13px;border-radius:999px;background:#46e0b0;color:#04130e;font:700 11px 'Space Grotesk',sans-serif;letter-spacing:.1em;box-shadow:0 0 22px rgba(70,224,176,.6)}
+.float-card{position:absolute;left:-30px;bottom:-30px;width:118px;padding:14px;border-radius:20px;background:rgba(8,21,45,.88);border:1px solid rgba(104,174,255,.35);backdrop-filter:blur(10px);box-shadow:0 20px 50px rgba(0,0,0,.4);animation:float 4.5s ease-in-out infinite}
+.float-card img{width:100%;display:block}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+/* ticker */
+.ticker{border-block:1px solid var(--line);background:#071329;padding:18px 0;overflow:hidden}
+.ticker-track{display:flex;gap:44px;width:max-content;animation:marquee 26s linear infinite;font:600 13px 'Space Grotesk',sans-serif;letter-spacing:.2em;color:#9db5da;text-transform:uppercase;white-space:nowrap}
+.ticker-track b{color:var(--cyan);font-weight:400}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* sections */
+.section{padding:104px 0;border-top:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:30px;margin-bottom:44px;flex-wrap:wrap}
+.section-head h2{font-size:clamp(36px,5vw,58px);margin-top:14px}
+.section-head p{max-width:420px}
+.rv{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+
+/* features */
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feature{position:relative;padding:30px;border-radius:20px;background:linear-gradient(160deg,#0d2143,#071329);border:1px solid var(--line);overflow:hidden;transition:transform .35s,border-color .35s,box-shadow .35s}
+.feature:hover{transform:translateY(-8px);border-color:rgba(67,213,255,.5);box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.feature:before{content:"";position:absolute;right:-80px;bottom:-80px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(67,213,255,.22),transparent 65%);transition:transform .5s}
+.feature:hover:before{transform:scale(1.35)}
+.feature .glyph{position:absolute;right:22px;top:16px;font-size:64px;color:#fff;opacity:.08;line-height:1}
+.feature .num{font:700 12px 'Space Grotesk',sans-serif;color:var(--cyan);letter-spacing:.18em}
+.feature h3{font-size:26px;margin:18px 0 12px}
+.feature p{font-size:15px;position:relative}
+
+/* tiers */
+.tiers{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.tier{padding:26px 10px;border-radius:18px;text-align:center;background:var(--panel);border:1px solid var(--line);transition:transform .3s,background .3s}
+.tier:hover{background:#12305c;transform:translateY(-8px)}
+.tier i{display:block;font-style:normal;font-size:44px;color:#fff;text-shadow:0 0 24px rgba(67,213,255,.55)}
+.tier b{display:block;margin-top:12px;font:600 13px 'Space Grotesk',sans-serif;letter-spacing:.08em}
+
+/* palette */
+.visual{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.visual p{margin-top:18px}
+.palette{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.swatch{border-radius:18px;overflow:hidden;border:1px solid var(--line);transition:transform .3s}
+.swatch:hover{transform:translateY(-6px)}
+.swatch div{height:150px}
+.swatch span{display:block;padding:13px 14px;background:var(--panel);font:600 13px 'Space Grotesk',sans-serif}
+.swatch small{display:block;color:var(--muted);font:500 12px 'DM Sans',sans-serif;margin-top:2px}
+
+/* cta */
+.cta{position:relative;padding:64px;border-radius:26px;background:radial-gradient(ellipse at 90% 20%,rgba(39,119,255,.35),transparent 50%),linear-gradient(145deg,#0d2143,#071329);border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap;overflow:hidden}
+.cta h2{font-size:clamp(34px,4.6vw,54px);margin:12px 0 0}
+.cta p{margin-top:14px;max-width:460px}
+.cta .actions{margin-top:0}
+
+footer{padding:30px 0;border-top:1px solid var(--line);color:#8198b9;font-size:13px}
+.foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.foot a{color:#c5d9fa}
+
+@media(max-width:900px){
+  .hero-grid,.visual{grid-template-columns:1fr}
+  .board-stage{width:min(100%,420px);margin-top:20px}
+  .features{grid-template-columns:1fr}
+  .tiers{grid-template-columns:repeat(3,1fr)}
+  .palette{grid-template-columns:repeat(3,1fr)}
+  .nav-link{display:none}
+}
+@media(max-width:600px){
+  .tiers{grid-template-columns:repeat(2,1fr)}
+  .palette{grid-template-columns:repeat(2,1fr)}
+  .cta{padding:34px 24px}
+  .float-card{width:92px;left:-6px;bottom:-34px}
+  .live-tag{right:0;top:-18px}
+  .hero{padding:60px 0 80px}
+  .section{padding:72px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header><nav class="wrap nav">
+  <a class="brand" href="index.html"><img src="assets/ab-logo.png" alt="AB Digital Company logo"><span>AB DIGITAL COMPANY</span></a>
+  <div class="nav-right">
+    <a class="nav-link" href="#features">Features</a>
+    <a class="nav-link" href="#progress">Progression</a>
+    <a class="nav-link" href="index.html#work">← Back to portfolio</a>
+    <a class="btn btn-sm" href="https://amxchess.netlify.app" target="_blank" rel="noopener">Play live ↗</a>
+  </div>
+</nav></header>
+
+<main>
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <div class="kicker hero-in">Project 02 · Web application</div>
+    <h1 class="hero-in">Meet <span class="gradient">AMXCHESS.</span></h1>
+    <p class="lead hero-in">A modern chess platform concept built around a focused dark-blue interface, game modes that suit every player, and tools that help you learn as you play.</p>
+    <div class="actions hero-in">
+      <a class="btn" href="https://amxchess.netlify.app" target="_blank" rel="noopener">Open live website ↗</a>
+      <a class="btn ghost" href="#features">Explore features ↓</a>
+    </div>
+    <div class="tags hero-in"><span>Play vs computer</span><span>Multiplayer ready</span><span>Learn as you play</span></div>
+  </div>
+  <div class="board-stage hero-in">
+    <div class="live-tag">LIVE BOARD</div>
+    <div class="board" id="board" role="img" aria-label="Animated chess opening: 1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6"></div>
+    <div class="float-card"><img src="projects/amxchess-assets/amx-monogram.png" alt="AMXCHESS monogram"></div>
+  </div>
+</div></section>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-track">
+  <span>Play <b>✦</b></span><span>Learn <b>✦</b></span><span>Improve <b>✦</b></span><span>Game modes <b>✦</b></span><span>Ranks <b>✦</b></span><span>Puzzles <b>✦</b></span>
+  <span>Play <b>✦</b></span><span>Learn <b>✦</b></span><span>Improve <b>✦</b></span><span>Game modes <b>✦</b></span><span>Ranks <b>✦</b></span><span>Puzzles <b>✦</b></span>
+</div></div>
+
+<section class="section" id="features"><div class="wrap">
+  <div class="section-head rv"><div><div class="kicker">The experience</div><h2>Built around<br><span class="gradient">the next move.</span></h2></div><p>The board, player tools and navigation come together in one cohesive experience.</p></div>
+  <div class="features">
+    <article class="feature rv" style="--d:0ms"><span class="glyph">♞</span><div class="num">01 / PLAY</div><h3>Game modes</h3><p>Designed to support play against a computer and multiplayer experiences.</p></article>
+    <article class="feature rv" style="--d:120ms"><span class="glyph">♛</span><div class="num">02 / PROGRESS</div><h3>Ranks and review</h3><p>A progression-led concept with rank tiers and post-game learning ideas.</p></article>
+    <article class="feature rv" style="--d:240ms"><span class="glyph">♜</span><div class="num">03 / LEARN</div><h3>Practice tools</h3><p>Puzzles and learning features are part of the product direction.</p></article>
+  </div>
+</div></section>
+
+<section class="section" id="progress"><div class="wrap">
+  <div class="section-head rv"><div><div class="kicker">Progression</div><h2>Rise through<br><span class="gradient">every rank.</span></h2></div><p>A visual sample of the rank tiers. Tier names are placeholders for the final rank system.</p></div>
+  <div class="tiers">
+    <div class="tier rv" style="--d:0ms"><i>♙</i><b>TIER 1</b></div>
+    <div class="tier rv" style="--d:80ms"><i>♘</i><b>TIER 2</b></div>
+    <div class="tier rv" style="--d:160ms"><i>♗</i><b>TIER 3</b></div>
+    <div class="tier rv" style="--d:240ms"><i>♖</i><b>TIER 4</b></div>
+    <div class="tier rv" style="--d:320ms"><i>♕</i><b>TIER 5</b></div>
+    <div class="tier rv" style="--d:400ms"><i>♔</i><b>TIER 6</b></div>
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap visual">
+  <div class="rv">
+    <div class="kicker">Visual direction</div>
+    <h2 style="font-size:clamp(36px,5vw,56px);margin-top:14px">A clear board.<br><span class="gradient">A focused interface.</span></h2>
+    <p>Deep navy surfaces, electric blue highlights and high-contrast pieces keep attention on the game, with nothing competing for focus.</p>
+  </div>
+  <div class="palette rv" style="--d:150ms">
+    <div class="swatch"><div style="background:#050b1a"></div><span>Midnight<small>#050B1A</small></span></div>
+    <div class="swatch"><div style="background:#2777ff"></div><span>Electric<small>#2777FF</small></span></div>
+    <div class="swatch"><div style="background:#43d5ff"></div><span>Glow<small>#43D5FF</small></span></div>
+    <div class="swatch"><div style="background:#d8e6f4"></div><span>Light square<small>#D8E6F4</small></span></div>
+    <div class="swatch"><div style="background:#4f7aa3"></div><span>Dark square<small>#4F7AA3</small></span></div>
+  </div>
+</div></section>
+
+<section class="section"><div class="wrap">
+  <div class="cta rv">
+    <div>
+      <div class="kicker">Try it yourself</div>
+      <h2>Make your <span class="gradient">next move.</span></h2>
+      <p>Open the live AMXCHESS website and see the board, the interface and the game modes in action.</p>
+    </div>
+    <div class="actions">
+      <a class="btn" href="https://amxchess.netlify.app" target="_blank" rel="noopener">Open AMXCHESS ↗</a>
+      <a class="btn ghost" href="index.html#work">Back to portfolio</a>
+    </div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap foot"><span>AB DIGITAL COMPANY · DESIGN · DEVELOP · INNOVATE</span><a href="index.html">Back to portfolio</a></div></footer>
+
+<script>
+(()=>{
+  const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FILES = 'abcdefgh';
+  const START = ['rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR'];
+  const SYM = {K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟'};
+  const MOVES = [['e2','e4'],['e7','e5'],['g1','f3'],['b8','c6'],['f1','c4'],['g8','f6'],['d2','d3'],['d7','d6']];
+  const boardEl = document.getElementById('board');
+  const cells = [];
+  for(let i=0;i<64;i++){
+    const d = document.createElement('div');
+    d.className = 'sq ' + ((Math.floor(i/8)+i%8)%2 ? 'd' : 'l');
+    boardEl.appendChild(d); cells.push(d);
+  }
+  const grid = START.map(row => [...row].map(ch => ch==='.' ? null : ch));
+  const sq = s => ({r: 8-(+s[1]), c: FILES.indexOf(s[0])});
+  let last = null, step = 0, timer = null;
+
+  const render = () => {
+    for(let r=0;r<8;r++) for(let c=0;c<8;c++){
+      const el = cells[r*8+c], ch = grid[r][c];
+      el.textContent = ch ? SYM[ch] : '';
+      el.classList.toggle('w', !!ch && ch===ch.toUpperCase());
+      el.classList.toggle('b', !!ch && ch===ch.toLowerCase());
+      el.classList.remove('hl');
+    }
+    if(last) last.forEach(p => cells[p.r*8+p.c].classList.add('hl'));
+  };
+  const apply = ([f,t]) => {
+    const a = sq(f), b = sq(t);
+    grid[b.r][b.c] = grid[a.r][a.c]; grid[a.r][a.c] = null;
+    last = [a,b];
+  };
+  const popTarget = () => {
+    const [, t] = MOVES[step-1]; const b = sq(t);
+    const el = cells[b.r*8+b.c];
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+  };
+  const reset = () => {
+    for(let r=0;r<8;r++) for(let c=0;c<8;c++){ const ch = START[r][c]; grid[r][c] = ch==='.' ? null : ch; }
+    last = null; step = 0; render();
+  };
+  const loop = () => {
+    if(step < MOVES.length){
+      apply(MOVES[step]); step++; render(); popTarget();
+      timer = setTimeout(loop, 950);
+    } else {
+      timer = setTimeout(() => { reset(); timer = setTimeout(loop, 700); }, 2000);
+    }
+  };
+
+  if(rm){ MOVES.forEach(apply); render(); }
+  else { render(); timer = setTimeout(loop, 900); }
+
+  // scroll reveal for .rv blocks
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+  }), {threshold:.12});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+})();
+</script>
+</body>
+</html>
